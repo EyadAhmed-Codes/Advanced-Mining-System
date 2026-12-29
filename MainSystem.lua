@@ -532,7 +532,7 @@ local function DropOres(Player:Player, Ore:Model) -- DropOres is called only aft
 	-- Get the settings for this ore by removing the Ore suffix.
 	local Data_ForOre = OreData[Ore.Name:split("Ore")[1]]
 	-- Find the matching drop template.
-	local OreDropTemplate = OreDropTemplates[Ore.Name]
+	local OreDropTemplate = OreDropTemplates:FindFirstChild(Ore.Name)
 	-- Check whether the drop template exists.
 	if not OreDropTemplate then 
 		-- Warn that the drop template is missing.
