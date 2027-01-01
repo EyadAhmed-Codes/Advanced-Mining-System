@@ -1,9 +1,9 @@
 --------------------------------------------| Notes |-------------------------------------------
 --|    => This system was entirely scripted by @eyado2122_1 on roblox,                       |--
---|    ID: hehe_boiaguy#1321 on discord (Don't mind the username lol)						 |--
+--|    ID: hehe_boiaguy#1321 on discord                              						 |--
 --| 																						 |--
 --|    <| This script intentionally avoids ModuleScripts to keep all related mining |>       |--
---|    <| logic in one place (for application).                                     |>       |--
+--|    <| logic in one place (for application reasons).                             |>       |--
 --| 																						 |--
 --|	   SmallNote: I have added nearly a comment on each line, I am tired of getting declined |--
 --|               because "there is not enough comments explaining my code".                 |--
@@ -73,15 +73,10 @@ local Settings = {
 -------- Ore Config ---------
 -----------------------------
 local RarityChances = {    --// Chance of each rarity to spawn
-	-- Set VeryCommon.
 	VeryCommon = 50,
-	-- Set Common.
 	Common = 30,
-	-- Set Uncommon.
 	Uncommon = 15,
-	-- Set Rare.
 	Rare = 4,
-	-- Set VeryRare.
 	VeryRare = 1,
 }
 -- OreData acts as a single source of truth for all ore balancing. No gameplay values are 
@@ -98,34 +93,20 @@ local OreData = {
 		,Rarity = "VeryCommon"   -- Rarity of the ore
 		,MinRequiredTier = 1     -- Minimum Required tier to mine this ore
 	}
-	-- Set ,["Iron"].
 	,["Iron"] = {
-		-- Set Health.
 		Health = 100
-		-- Set ,CashReward.
 		,CashReward = 10
-		-- Set ,DropAmount.
 		,DropAmount = 2
-		-- Set ,ModelName.
 		,ModelName = "IronOre"
-		-- Set ,Rarity.
 		,Rarity = "Common"
-		-- Set ,MinRequiredTier.
 		,MinRequiredTier = 1
 	}
-	-- Set ,["Gold"].
 	,["Gold"] = {
-		-- Set Health.
 		Health = 200
-		-- Set ,CashReward.
 		,CashReward = 25
-		-- Set ,DropAmount.
 		,DropAmount = 1
-		-- Set ,ModelName.
 		,ModelName = "GoldOre"
-		-- Set ,Rarity.
 		,Rarity = "Uncommon"
-		-- Set ,MinRequiredTier.
 		,MinRequiredTier = 2
 	}
 }
@@ -135,22 +116,14 @@ local OreData = {
 -----------------------------
 -- Start the table that stores each pickaxe's data.
 local PickaxesData = {
-	-- Set ["Wooden Pickaxe"].
 	["Wooden Pickaxe"] = {
-		-- Set Damage.
 		Damage = 25
-		-- Set ,Cooldown.
 		,Cooldown = 3
-		-- Set ,Tier.
 		,Tier = 1
 	}
-	-- Set ,["Iron Pickaxe"].
 	,["Iron Pickaxe"] = {
-		-- Set Damage.
 		Damage = 40
-		-- Set ,Cooldown.
 		,Cooldown = 2.5
-		-- Set ,Tier.
 		,Tier = 2
 	}
 }
@@ -158,15 +131,10 @@ local PickaxesData = {
 ------ Debug and info -------
 -----------------------------
 local LOG_LEVEL = { --// Used to determine whether the log category is printed or hidden
-	-- Set Debug.
 	Debug = false,
-	-- Set Info.
 	Info = true,
-	-- Set Security.
 	Security = true,
-	-- Set Warn.
 	Warn = true,
-	-- Set Error.
 	Error = true,
 }
 
@@ -195,13 +163,9 @@ local function Debug_Print(Level:"Debug" | "Info" | "Security" | "Warn" | "Error
 		-- Set output
 		output ..= "\n Context: " .. tostring(Str) 
 	end
-	-- Check whether this is an error message.
 	if Level == "Error" then                           
-		-- Raise the error.
 		error(output)
-	-- Check whether this is a warning.
 	elseif Level == "Warn" then 
-		-- Show the warning.
 		warn(output)
 	else
 		-- Print the message normally.
@@ -214,7 +178,6 @@ end
 -----------------------------
 -- Start the table of leaderboard values.
 local LeaderboardValues = {
-	-- Set Cash.
 	Cash = {DefaultValue = 0, Type = "IntValue"},
 }
 Players.PlayerAdded:Connect(function(player) --When player joins
@@ -228,7 +191,6 @@ Players.PlayerAdded:Connect(function(player) --When player joins
 		local stat
 		-- Try to create the stat instance safely.
 		local success,_ = pcall(function()
-			-- Create the requested instance type.
 			stat = Instance.new(Data.Type)
 		end)
 		-- Check whether creating the instance worked.
@@ -287,7 +249,6 @@ end)
 -- and allows constant-time ore lookup by ID.
 local OreState = { -- Ore IDs are generated sequentially to guarantee uniqueness without relying on Instance:GetDebugId()
 	ByID = {} -- [OreID] -> Ore
-	-- Set ,NextID.
 	,NextID = 0
 	,SpawnedOres = 0 --// Number of spawned ores
 }
@@ -484,26 +445,18 @@ local function Init()
 			-- Skip this template if it is missing the root part.
 			continue
 		end
-		-- Rename the root part to Handle.
 		root.Name = "Handle"
-		-- Unanchor the handle.
 		root.Anchored = false
-		-- Put the handle inside the tool.
 		root.Parent = OreTool
-		-- Turn off collisions for the handle.
 		root.CanCollide = false
-		-- Make the handle massless.
 		root.Massless = true
 		-- Delete the temporary model copy.
 		OreClone:Destroy()
 
 		-- Give the tool the template's name.
 		OreTool.Name = Ore.Name
-		-- Require the tool to have a handle.
 		OreTool.RequiresHandle = true
-		-- Prevent the tool from being dropped.
 		OreTool.CanBeDropped = false
-		-- Put the tool in the tools folder.
 		OreTool.Parent = OresTools_Folder
 	end
 
@@ -773,10 +726,6 @@ local function AttemptToSpawnOre()
 			-- Stop if this ore belongs to someone else.
 			if Ore:GetAttribute("Owner") ~= Player.UserId then return end
 		end
-		-- Save this player's ID as the ore's owner.
-		Ore:SetAttribute("Owner",  Player.UserId)
-		-- Ownership is locked to the first miner to prevent multi-player race conditions
-		-- and reward duplication when multiple prompts trigger simultaneously
 
 		local Data = PickaxesData[EquippedTool.Name] --Get the Pickaxe data to apply cooldown and damage
 		-- Check whether settings exist for this pickaxe.
@@ -799,6 +748,12 @@ local function AttemptToSpawnOre()
 			-- Stop if the pickaxe tier is too low.
 			return 
 		end
+
+		-- Save this player's ID as the ore's owner.
+		Ore:SetAttribute("Owner",  Player.UserId)
+		-- Ownership is locked to the first miner to prevent multi-player race conditions
+		-- and reward duplication when multiple prompts trigger simultaneously
+			
 		Prompt.Enabled = false -- Disable prompt globally to prevent concurrent triggered events from corrupting ore state
 		-- Wait for the pickaxe cooldown before re-enabling the prompt.
 		task.delay(Data.Cooldown, function()
